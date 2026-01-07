@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Teacher Question Builder</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<style>
+:root {
+  --gradient: linear-gradient(135deg, #6a11cb, #8e2de2);
+  --card-bg: rgba(255, 255, 255, 0.12);
+  --border: rgba(255, 255, 255, 0.25);
+  --text: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--gradient);
+  color: var(--text);
+}
+
+/* LOGIN */
+#login {
+  height: 100vh;
+  display: grid;
+  place-items: center;
+}
+
+.login-card {
+  width: 360px;
+  padding: 32px;
+  background: var(--card-bg);
+  backdrop-filter: blur(16px);
+  border-radius: 18px;
+}
+
+.login-card h2 {
+  margin-bottom: 20px;
+}
+
+.login-card input,
+.login-card button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 12px;
+  border-radius: 10px;
+  border: none;
+}
+
+.login-card button {
+  background: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* DASHBOARD */
+#dashboard {
+  display: none;
+  grid-template-columns: 260px 1fr;
+  min-height: 100vh;
+}
+
+.sidebar {
+  background: rgba(0, 0, 0, 0.25);
+  padding: 20px;
+}
+
+.sidebar h3 {
+  margin-bottom: 24px;
+}
+
+.main {
+  padding: 24px;
+  overflow-y: auto;
+}
+
+/* CARDS */
+.card {
+  background: var(--card-bg);
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+/* FORM GRID */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+select,
+input,
+textarea {
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  border: none;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 90px;
+}
+
+/* QUESTION NAV */
+.question-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+/* VALIDATION RULES */
+.rule-box {
+  max-height: 160px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px;
+}
+
+.rule {
+  display: grid;
+  grid-template-columns: 1fr 90px;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+/* RIGHT PANEL */
+.right-panel {
+  position: fixed;
+  right: 20px;
+  top: 80px;
+}
+
+.delete-btn {
+  background: #ff4d6d;
+  color: #fff;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="login-card">
+    <h2>Teacher Login</h2>
+    <input placeholder="Email" />
+    <input type="password" placeholder="Password" />
+    <button onclick="login()">Login</button>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+  <div class="sidebar">
+    <h3>Teachers</h3>
+    <p>Question Paper</p>
+  </div>
+
+  <div class="main">
+
+    <!-- SETUP -->
+    <div class="card">
+      <h3>Question Paper Setup</h3>
+      <div class="form-grid">
+        <select>
+          <option>Class</option>
+          <option>9</option>
+          <option>10</option>
+          <option>11</option>
+          <option>12</option>
+        </select>
+
+        <select>
+          <option>Subject</option>
+          <option>Math</option>
+          <option>Physics</option>
+          <option>English</option>
+          <option>History</option>
+        </select>
+
+        <select>
+          <option>Exam Type</option>
+          <option>Mid Term</option>
+          <option>Mock Test</option>
+          <option>Unit Test</option>
+          <option>Finals</option>
+          <option>Quarterly</option>
+        </select>
+
+        <input id="totalQuestions" type="number" min="1" placeholder="Total Questions" onchange="setTotal()" />
+      </div>
+    </div>
+
+    <!-- QUESTION -->
+    <div class="card">
+      <div class="question-nav">
+        <button onclick="prevQuestion()">Previous</button>
+        <h3>Question <span id="qNo">1</span></h3>
+        <button onclick="nextQuestion()">Add Question</button>
+      </div>
+
+      <textarea placeholder="Enter Question"></textarea>
+      <textarea placeholder="Enter Answer"></textarea>
+
+      <input type="number" id="questionMarks" placeholder="Total Marks for this Question" min="0" />
+
+      <h4>Validation Rules</h4>
+      <div class="rule-box" id="rules"></div>
+      <button onclick="addRule()">+ Add Validation Rule</button>
+    </div>
+
+  </div>
+
+  <div class="right-panel">
+    <button class="delete-btn">Delete Question</button>
+  </div>
+</div>
+
+<script>
+let currentQuestion = 1;
+let totalQuestions = 1;
+
+function login() {
+  document.getElementById("login").style.display = "none";
+  document.getElementById("dashboard").style.display = "grid";
+}
+
+function setTotal() {
+  totalQuestions = parseInt(document.getElementById("totalQuestions").value || 1);
+}
+
+function nextQuestion() {
+  if (currentQuestion < totalQuestions) {
+    currentQuestion++;
+    document.getElementById("qNo").innerText = currentQuestion;
+    clearRules();
+  }
+}
+
+function prevQuestion() {
+  if (currentQuestion > 1) {
+    currentQuestion--;
+    document.getElementById("qNo").innerText = currentQuestion;
+    clearRules();
+  }
+}
+
+function addRule() {
+  const rules = document.getElementById("rules");
+  const div = document.createElement("div");
+  div.className = "rule";
+  div.innerHTML = `
+    <input placeholder="Validation rule description" />
+    <input type="number" placeholder="Marks" min="0" />
+  `;
+  rules.appendChild(div);
+}
+
+function clearRules() {
+  document.getElementById("rules").innerHTML = "";
+}
+</script>
+
+</body>
+</html>
